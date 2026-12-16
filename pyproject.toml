@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "node-check"
+version = "0.1.0"
+description = "Check proxy nodes and servers: TCP latency stats, exit IP, ASN/IP type, DNS, port connectivity. Zero dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Hongda Lin" }]
+keywords = ["proxy", "node", "latency", "tcp-ping", "asn", "dns", "port-check"]
+
+[project.scripts]
+node-check = "node_check.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
