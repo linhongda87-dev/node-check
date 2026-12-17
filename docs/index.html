@@ -9,13 +9,13 @@ main{max-width:760px;margin:auto;background:#000;min-height:100vh}
 .brand small{font-size:14px;font-weight:400;color:#d7dae0}
 .handle{color:#8e939e;font-size:16px;margin-top:4px}
 .when{text-align:right;color:#a7adb8;font-size:16px;line-height:1.45;padding-right:64px}
-.signal{position:absolute;right:14px;top:12px;width:52px;height:52px;border:3px solid #4a4f5c;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:14px}
-.signal i{display:block;width:5px;background:#8e939e;border-radius:2px}
+.signal{position:absolute;right:14px;top:12px;width:52px;height:52px;border:3px solid #7a8194;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:14px}
+.signal i{display:block;width:5px;background:#d7dae0;border-radius:2px}
 .mid{background:#000;padding:26px 18px 8px}
 .nums{display:flex;gap:20px}.nums>div{flex:1;min-width:0}
 .lab{font-size:19px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .lab .unit{color:#8e939e}.down{color:#2dd4bf}.up{color:#c084fc}
-.circ{width:30px;height:30px;border:2px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.circ{width:34px;height:34px;border:2.5px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .big{font-size:74px;font-weight:200;line-height:1.18;font-variant-numeric:tabular-nums;letter-spacing:1px}
 .ping{text-align:center;color:#8e939e;font-size:19px;margin:14px 0 4px}
 .ping b{color:#f2f4f8;font-weight:500;margin:0 14px 0 4px}
@@ -27,7 +27,7 @@ main{max-width:760px;margin:auto;background:#000;min-height:100vh}
 .bottom{background:#1b1b1d;margin-top:22px;padding:16px 18px 20px;display:flex;gap:20px}
 .bottom>div{flex:1;min-width:0}
 .brow{display:flex;align-items:center;gap:10px;color:#c7ccd6;font-size:19px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars{display:inline-flex;align-items:flex-end;gap:2px}.bars i{display:block;width:4px;background:#8e939e;border-radius:1px}
+.bars{display:inline-flex;align-items:flex-end;gap:2px}.bars i{display:block;width:4px;background:#d7dae0;border-radius:1px}
 .term{color:#8e939e;font-weight:700}
 .card{background:#14161c;border:1px solid #232733;border-radius:16px;padding:18px;margin:16px}
 h2{font-size:17px;margin:0 0 8px}.muted{color:#9aa3b2;font-size:14px;line-height:1.6}
@@ -39,7 +39,7 @@ a{color:#58a6ff}
 <body><main>
 <div class="top">
 <div>
-<div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 15a9 9 0 1 1 18 0"/><path d="M12 15l5-6"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>SPEEDTEST <small>by node-check</small></div>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 15a9 9 0 1 1 18 0"/><path d="M12 15l5-6"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>SPEEDTEST <small>by node-check</small></div>
 <div class="handle">@测宽带节点速度的</div>
 </div>
 <div class="when" id="when"></div>
@@ -48,11 +48,11 @@ a{color:#58a6ff}
 
 <div class="mid">
 <div class="nums">
-<div><div class="lab"><span class="circ down">↓</span>下载 DOWNLOAD <span class="unit">Mbps</span></div><div class="big" id="dl">—</div></div>
-<div><div class="lab"><span class="circ up">↑</span>上传 UPLOAD <span class="unit">Mbps</span></div><div class="big" id="ul">—</div></div>
+<div><div class="lab"><span class="circ down"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v15"/><path d="M5 12l7 7 7-7"/></svg></span>下载 DOWNLOAD <span class="unit">Mbps</span></div><div class="big" id="dl">—</div></div>
+<div><div class="lab"><span class="circ up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V6"/><path d="M5 12l7-7 7 7"/></svg></span>上传 UPLOAD <span class="unit">Mbps</span></div><div class="big" id="ul">—</div></div>
 </div>
 <div class="ping">延迟 Ping ms
-<span class="ic yellow">⇄</span><b id="p0">—</b><span class="ic teal">↓</span><b id="p1">—</b><span class="ic purple">↑</span><b id="p2">—</b></div>
+<span class="ic yellow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14"/><path d="M14 4l4 4-4 4"/><path d="M20 16H6"/><path d="M10 12l-4 4 4 4"/></svg></span><b id="p0">—</b><span class="ic teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v15"/><path d="M5 12l7 7 7-7"/></svg></span><b id="p1">—</b><span class="ic purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V6"/><path d="M5 12l7-7 7 7"/></svg></span><b id="p2">—</b></div>
 <button class="go" id="go" onclick="run()">开始 GO</button>
 <div class="status" id="status">连上节点后点开始，测你现在这条网</div>
 </div>
