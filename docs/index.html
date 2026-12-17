@@ -1,20 +1,80 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>测宽带节点速度的</title>
-<style>body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:24px}main{max-width:720px;margin:auto}h1{font-size:34px}.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin:16px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:17px;cursor:pointer}input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:16px;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;color:#7ee787}.muted{color:#8b949e}</style></head>
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC",system-ui,sans-serif;background:#0b0d12;color:#f2f4f8;margin:0;padding:20px 16px 40px}
+main{max-width:680px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.logo{font-size:20px;font-weight:800;letter-spacing:1px}.sub{color:#9aa3b2;font-size:13px;margin-top:3px}
+.date{text-align:right;color:#9aa3b2;font-size:13px;line-height:1.5}
+.card{background:#14161c;border:1px solid #232733;border-radius:18px;padding:22px 20px;margin:18px 0}
+.nums{display:flex;gap:18px}.nums>div{flex:1;min-width:0}
+.lab{font-size:13px;font-weight:700;letter-spacing:.5px}.down{color:#2dd4bf}.up{color:#c084fc}
+.big{font-size:56px;font-weight:200;line-height:1.15;font-variant-numeric:tabular-nums}
+.ping{color:#9aa3b2;font-size:15px;margin-top:12px}.ping b{color:#f2f4f8;font-weight:600}
+.go{display:block;width:132px;height:132px;margin:26px auto 6px;border-radius:50%;border:3px solid #2dd4bf;background:transparent;color:#f2f4f8;font-size:24px;font-weight:700;cursor:pointer}
+.go:active{background:#12312c}.go:disabled{opacity:.45;cursor:default}
+.status{text-align:center;color:#9aa3b2;font-size:14px;min-height:20px}
+.foot{border-top:1px solid #232733;margin-top:18px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;color:#c7cedb;font-size:14px}
+h2{font-size:17px;margin:0 0 8px}.muted{color:#9aa3b2;font-size:14px;line-height:1.6}
+button.small{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer;margin-top:8px}
+pre{white-space:pre-wrap;word-break:break-all;color:#7ee787;font-size:15px;line-height:1.7}
+a{color:#58a6ff}
+@media(max-width:480px){.big{font-size:42px}}
+</style></head>
 <body><main>
-<h1>测宽带节点速度的</h1>
-<p>看看节点快不快、稳不稳，是不是真住宅 IP。免费，不用安装。</p>
-<div class="card"><h2>1. 查你的出口 IP</h2><p class="muted">连上节点后点这里，看出口是不是住宅。</p><button onclick="checkIP()">查出口 IP</button><pre id="ip"></pre></div>
-<div class="card"><h2>2. 测节点速度</h2><p class="muted">填节点地址或网址，测打开快不快。</p><input id="host" placeholder="例如 example.com"><button onclick="speed()">开始测速</button><pre id="sp"></pre></div>
-<div class="card"><h2>想要更准的？</h2><p>下载命令行版，能测延迟抖动、丢包和端口。</p><p><a style="color:#58a6ff" href="https://github.com/linhongda87-dev/node-check/releases/latest">下载 node-check</a></p></div>
+<div class="top"><div><div class="logo">测宽带节点速度的</div><div class="sub">看看节点快不快、稳不稳，是不是真住宅 IP</div></div>
+<div class="date" id="date"></div></div>
+
+<div class="card">
+<div class="nums">
+<div><div class="lab down">↓ DOWNLOAD Mbps</div><div class="big" id="dl">—</div></div>
+<div><div class="lab up">↑ UPLOAD Mbps</div><div class="big" id="ul">—</div></div>
+</div>
+<div class="ping">Ping ms&nbsp; <b id="ping">—</b></div>
+<button class="go" id="go" onclick="run()">开始</button>
+<div class="status" id="status">连上节点后点开始，测你现在这条网</div>
+<div class="foot"><span id="exit">出口 IP 还没查</span><span id="place"></span></div>
+</div>
+
+<div class="card"><h2>查出口是不是住宅</h2>
+<p class="muted">运营商是云厂商（甲骨文、阿里云这些）= 机房 IP；是宽带公司 = 住宅 IP。</p>
+<button class="small" onclick="checkIP()">查出口 IP</button><pre id="ip"></pre></div>
+
+<div class="card"><h2>想要更准的？</h2>
+<p class="muted">下载命令行版，能测延迟抖动、丢包和端口，免费不用安装。</p>
+<p><a href="https://github.com/linhongda87-dev/node-check/releases/latest">下载 node-check</a></p></div>
 </main><script>
-async function checkIP(){const o=document.getElementById('ip');o.textContent='查询中…';
+document.getElementById('date').innerHTML=new Date().toLocaleDateString()+'<br>'+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const $=id=>document.getElementById(id);
+async function checkIP(){const o=$('ip');o.textContent='查询中…';
 try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();
-o.textContent=`IP：${j.ip}\n地区：${j.city||''} ${j.region||''} ${j.country_name||''}\n运营商：${j.org||''}\n（运营商是云厂商=机房IP，是宽带公司=住宅IP）`;}
+$('exit').textContent=j.ip||'出口 IP 查不到';$('place').textContent=(j.city||'')+' '+(j.country_name||'');
+o.textContent=`IP：${j.ip}\n地区：${j.city||''} ${j.region||''} ${j.country_name||''}\n运营商：${j.org||''}`;}
 catch(e){o.textContent='查不到，换个节点再试。'}}
-async function speed(){const h=document.getElementById('host').value.trim().replace(/^https?:\/\//,'').split('/')[0];const o=document.getElementById('sp');
-if(!h){o.textContent='先填地址';return}o.textContent='测速中…';const ts=[];
-for(let i=0;i<5;i++){const t=performance.now();try{await fetch('https://'+h+'/?t='+Date.now()+i,{mode:'no-cors',cache:'no-store'});ts.push(Math.round(performance.now()-t))}catch(e){ts.push(-1)}}
-const ok=ts.filter(x=>x>=0);o.textContent=ok.length?`每次：${ts.join('ms, ')}ms\n平均：${Math.round(ok.reduce((a,b)=>a+b)/ok.length)}ms（越小越快，忽大忽小就是不稳）`:'连不上，地址可能不对或被拦。'}
+async function pingTest(){const ts=[];
+for(let i=0;i<5;i++){const t=performance.now();
+try{await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'});ts.push(performance.now()-t)}catch(e){}}
+if(!ts.length)throw new Error('ping');
+ts.sort((a,b)=>a-b);return Math.round(ts[Math.floor(ts.length/2)])}
+async function downTest(){const bytes=25000000;const t0=performance.now();
+const r=await fetch('https://speed.cloudflare.com/__down?bytes='+bytes+'&r='+Math.random(),{cache:'no-store'});
+const reader=r.body.getReader();let got=0;
+while(true){const{done,value}=await reader.read();if(done)break;got+=value.length;
+const s=(performance.now()-t0)/1000;if(s>0.3)$('dl').textContent=(got*8/s/1e6).toFixed(1);
+if(s>12){await reader.cancel();break}}
+const s=(performance.now()-t0)/1000;return got*8/s/1e6}
+async function upTest(){const bytes=10000000;const body=new Blob([new Uint8Array(bytes)]);
+const t0=performance.now();
+await fetch('https://speed.cloudflare.com/__up',{method:'POST',body,cache:'no-store'});
+const s=(performance.now()-t0)/1000;return bytes*8/s/1e6}
+async function run(){const b=$('go');b.disabled=true;b.textContent='测速中';
+$('dl').textContent='—';$('ul').textContent='—';$('ping').textContent='—';
+try{$('status').textContent='测延迟…';$('ping').textContent=await pingTest();
+$('status').textContent='测下载…';$('dl').textContent=(await downTest()).toFixed(1);
+$('status').textContent='测上传…';$('ul').textContent=(await upTest()).toFixed(1);
+$('status').textContent='测完了。数字越大越快，延迟越小越好。';checkIP();}
+catch(e){$('status').textContent='测速被拦了，换个节点再试，或下载命令行版测。'}
+b.disabled=false;b.textContent='再测一次'}
+checkIP();
 </script></body></html>
