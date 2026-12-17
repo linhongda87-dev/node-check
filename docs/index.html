@@ -28,11 +28,11 @@ a{color:#58a6ff}
 
 <div class="card">
 <div class="nums">
-<div><div class="lab down">↓ DOWNLOAD Mbps</div><div class="big" id="dl">—</div></div>
-<div><div class="lab up">↑ UPLOAD Mbps</div><div class="big" id="ul">—</div></div>
+<div><div class="lab down">↓ 下载 DOWNLOAD Mbps</div><div class="big" id="dl">—</div></div>
+<div><div class="lab up">↑ 上传 UPLOAD Mbps</div><div class="big" id="ul">—</div></div>
 </div>
-<div class="ping">Ping ms&nbsp; <b id="ping">—</b></div>
-<button class="go" id="go" onclick="run()">开始</button>
+<div class="ping">延迟 Ping ms&nbsp; <b id="ping">—</b></div>
+<button class="go" id="go" onclick="run()">开始 GO</button>
 <div class="status" id="status">连上节点后点开始，测你现在这条网</div>
 <div class="foot"><span id="exit">出口 IP 还没查</span><span id="place"></span></div>
 </div>
@@ -68,7 +68,7 @@ async function upTest(){const bytes=10000000;const body=new Blob([new Uint8Array
 const t0=performance.now();
 await fetch('https://speed.cloudflare.com/__up',{method:'POST',body,cache:'no-store'});
 const s=(performance.now()-t0)/1000;return bytes*8/s/1e6}
-async function run(){const b=$('go');b.disabled=true;b.textContent='测速中';
+async function run(){const b=$('go');b.disabled=true;b.textContent='测速中…';
 $('dl').textContent='—';$('ul').textContent='—';$('ping').textContent='—';
 try{$('status').textContent='测延迟…';$('ping').textContent=await pingTest();
 $('status').textContent='测下载…';$('dl').textContent=(await downTest()).toFixed(1);
