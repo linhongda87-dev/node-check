@@ -1,5 +1,13 @@
 # node-check 节点测速检查工具
 
+![node-check](docs/banner.png)
+
+![demo](docs/demo.png)
+
+测宽带节点速度的，看看节点快不快、稳不稳，是不是真住宅 IP。
+
+网页版直接测：https://linhongda87-dev.github.io/node-check/
+
 一个命令行小工具，专门回答自建/租用代理节点和服务器时最常问的几个问题：
 
 1. 这个节点延迟多少、稳不稳、丢不丢包？
