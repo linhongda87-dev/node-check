@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测宽带节点速度的</title>
+<style>body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:24px}main{max-width:720px;margin:auto}h1{font-size:34px}.card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:20px;margin:16px 0}button{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:17px;cursor:pointer}input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:16px;margin:8px 0}pre{white-space:pre-wrap;word-break:break-all;color:#7ee787}.muted{color:#8b949e}</style></head>
+<body><main>
+<h1>测宽带节点速度的</h1>
+<p>看看节点快不快、稳不稳，是不是真住宅 IP。免费，不用安装。</p>
+<div class="card"><h2>1. 查你的出口 IP</h2><p class="muted">连上节点后点这里，看出口是不是住宅。</p><button onclick="checkIP()">查出口 IP</button><pre id="ip"></pre></div>
+<div class="card"><h2>2. 测节点速度</h2><p class="muted">填节点地址或网址，测打开快不快。</p><input id="host" placeholder="例如 example.com"><button onclick="speed()">开始测速</button><pre id="sp"></pre></div>
+<div class="card"><h2>想要更准的？</h2><p>下载命令行版，能测延迟抖动、丢包和端口。</p><p><a style="color:#58a6ff" href="https://github.com/linhongda87-dev/node-check/releases/latest">下载 node-check</a></p></div>
+</main><script>
+async function checkIP(){const o=document.getElementById('ip');o.textContent='查询中…';
+try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();
+o.textContent=`IP：${j.ip}\n地区：${j.city||''} ${j.region||''} ${j.country_name||''}\n运营商：${j.org||''}\n（运营商是云厂商=机房IP，是宽带公司=住宅IP）`;}
+catch(e){o.textContent='查不到，换个节点再试。'}}
+async function speed(){const h=document.getElementById('host').value.trim().replace(/^https?:\/\//,'').split('/')[0];const o=document.getElementById('sp');
+if(!h){o.textContent='先填地址';return}o.textContent='测速中…';const ts=[];
+for(let i=0;i<5;i++){const t=performance.now();try{await fetch('https://'+h+'/?t='+Date.now()+i,{mode:'no-cors',cache:'no-store'});ts.push(Math.round(performance.now()-t))}catch(e){ts.push(-1)}}
+const ok=ts.filter(x=>x>=0);o.textContent=ok.length?`每次：${ts.join('ms, ')}ms\n平均：${Math.round(ok.reduce((a,b)=>a+b)/ok.length)}ms（越小越快，忽大忽小就是不稳）`:'连不上，地址可能不对或被拦。'}
+</script></body></html>
