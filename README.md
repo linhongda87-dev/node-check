@@ -1,5 +1,13 @@
 # node-check
 
+![node-check](docs/banner.png)
+
+![demo](docs/demo.png)
+
+Test your broadband node speed — see if it's fast, stable, and really residential.
+
+Web version: https://linhongda87-dev.github.io/node-check/
+
 A small command-line tool that answers the questions you always ask when
 you run or rent a proxy node / VPS:
 
