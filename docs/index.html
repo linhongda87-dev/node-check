@@ -1,43 +1,74 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>测宽带节点速度的</title>
+<title>测宽带节点速度的 Speedtest</title>
 <style>
-*{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC",system-ui,sans-serif;background:#0b0d12;color:#f2f4f8;margin:0;padding:20px 16px 40px}
-main{max-width:680px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:flex-start}
-.logo{font-size:20px;font-weight:800;letter-spacing:1px}.sub{color:#9aa3b2;font-size:13px;margin-top:3px}
-.date{text-align:right;color:#9aa3b2;font-size:13px;line-height:1.5}
-.card{background:#14161c;border:1px solid #232733;border-radius:18px;padding:22px 20px;margin:18px 0}
-.nums{display:flex;gap:18px}.nums>div{flex:1;min-width:0}
-.lab{font-size:13px;font-weight:700;letter-spacing:.5px}.down{color:#2dd4bf}.up{color:#c084fc}
-.big{font-size:56px;font-weight:200;line-height:1.15;font-variant-numeric:tabular-nums}
-.ping{color:#9aa3b2;font-size:15px;margin-top:12px}.ping b{color:#f2f4f8;font-weight:600}
-.go{display:block;width:132px;height:132px;margin:26px auto 6px;border-radius:50%;border:3px solid #2dd4bf;background:transparent;color:#f2f4f8;font-size:24px;font-weight:700;cursor:pointer}
-.go:active{background:#12312c}.go:disabled{opacity:.45;cursor:default}
-.status{text-align:center;color:#9aa3b2;font-size:14px;min-height:20px}
-.foot{border-top:1px solid #232733;margin-top:18px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;color:#c7cedb;font-size:14px}
+*{box-sizing:border-box}body{font-family:-apple-system,"PingFang SC",system-ui,sans-serif;background:#000;color:#f2f4f8;margin:0}
+main{max-width:760px;margin:auto;background:#000;min-height:100vh}
+.top{background:#1b1b1d;padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.brand{font-size:24px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand small{font-size:14px;font-weight:400;color:#d7dae0}
+.handle{color:#8e939e;font-size:16px;margin-top:4px}
+.when{text-align:right;color:#a7adb8;font-size:16px;line-height:1.45;padding-right:64px}
+.signal{position:absolute;right:14px;top:12px;width:52px;height:52px;border:3px solid #4a4f5c;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:14px}
+.signal i{display:block;width:5px;background:#8e939e;border-radius:2px}
+.mid{background:#000;padding:26px 18px 8px}
+.nums{display:flex;gap:20px}.nums>div{flex:1;min-width:0}
+.lab{font-size:19px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lab .unit{color:#8e939e}.down{color:#2dd4bf}.up{color:#c084fc}
+.circ{width:30px;height:30px;border:2px solid currentColor;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.big{font-size:74px;font-weight:200;line-height:1.18;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.ping{text-align:center;color:#8e939e;font-size:19px;margin:14px 0 4px}
+.ping b{color:#f2f4f8;font-weight:500;margin:0 14px 0 4px}
+.ping .ic{display:inline-flex;width:26px;height:26px;border:2px solid;border-radius:50%;align-items:center;justify-content:center;font-size:14px;vertical-align:-6px}
+.yellow{color:#e8d44d}.teal{color:#2dd4bf}.purple{color:#c084fc}
+.go{display:block;width:128px;height:128px;margin:22px auto 8px;border-radius:50%;border:3px solid #2dd4bf;background:transparent;color:#f2f4f8;font-size:23px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.45}
+.status{text-align:center;color:#8e939e;font-size:14px;min-height:20px;padding:0 16px}
+.bottom{background:#1b1b1d;margin-top:22px;padding:16px 18px 20px;display:flex;gap:20px}
+.bottom>div{flex:1;min-width:0}
+.brow{display:flex;align-items:center;gap:10px;color:#c7ccd6;font-size:19px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars{display:inline-flex;align-items:flex-end;gap:2px}.bars i{display:block;width:4px;background:#8e939e;border-radius:1px}
+.term{color:#8e939e;font-weight:700}
+.card{background:#14161c;border:1px solid #232733;border-radius:16px;padding:18px;margin:16px}
 h2{font-size:17px;margin:0 0 8px}.muted{color:#9aa3b2;font-size:14px;line-height:1.6}
 button.small{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer;margin-top:8px}
 pre{white-space:pre-wrap;word-break:break-all;color:#7ee787;font-size:15px;line-height:1.7}
 a{color:#58a6ff}
-@media(max-width:480px){.big{font-size:42px}}
+@media(max-width:560px){.big{font-size:52px}.lab{font-size:15px}.brand{font-size:19px}.when{font-size:13px;padding-right:58px}.brow{font-size:16px}}
 </style></head>
 <body><main>
-<div class="top"><div><div class="logo">测宽带节点速度的</div><div class="sub">看看节点快不快、稳不稳，是不是真住宅 IP</div></div>
-<div class="date" id="date"></div></div>
-
-<div class="card">
-<div class="nums">
-<div><div class="lab down">↓ 下载 DOWNLOAD Mbps</div><div class="big" id="dl">—</div></div>
-<div><div class="lab up">↑ 上传 UPLOAD Mbps</div><div class="big" id="ul">—</div></div>
+<div class="top">
+<div>
+<div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 15a9 9 0 1 1 18 0"/><path d="M12 15l5-6"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>SPEEDTEST <small>by node-check</small></div>
+<div class="handle">@测宽带节点速度的</div>
 </div>
-<div class="ping">延迟 Ping ms&nbsp; <b id="ping">—</b></div>
+<div class="when" id="when"></div>
+<div class="signal"><i style="height:8px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:23px"></i></div>
+</div>
+
+<div class="mid">
+<div class="nums">
+<div><div class="lab"><span class="circ down">↓</span>下载 DOWNLOAD <span class="unit">Mbps</span></div><div class="big" id="dl">—</div></div>
+<div><div class="lab"><span class="circ up">↑</span>上传 UPLOAD <span class="unit">Mbps</span></div><div class="big" id="ul">—</div></div>
+</div>
+<div class="ping">延迟 Ping ms
+<span class="ic yellow">⇄</span><b id="p0">—</b><span class="ic teal">↓</span><b id="p1">—</b><span class="ic purple">↑</span><b id="p2">—</b></div>
 <button class="go" id="go" onclick="run()">开始 GO</button>
 <div class="status" id="status">连上节点后点开始，测你现在这条网</div>
-<div class="foot"><span id="exit">出口 IP 还没查</span><span id="place"></span></div>
 </div>
 
-<div class="card"><h2>查出口是不是住宅</h2>
+<div class="bottom">
+<div>
+<div class="brow"><span class="bars"><i style="height:7px"></i><i style="height:11px"></i><i style="height:15px"></i><i style="height:19px"></i></span><span id="isp">出口运营商 ISP</span></div>
+<div class="brow"><span class="term">&gt;_</span><span>node-check 网页版 Web</span></div>
+</div>
+<div>
+<div class="brow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8e939e" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="1" fill="#8e939e"/><circle cx="7" cy="16.5" r="1" fill="#8e939e"/></svg><span id="exit">出口 IP</span></div>
+<div class="brow"><span id="place" style="color:#8e939e">地区 Location</span></div>
+</div>
+</div>
+
+<div class="card"><h2>查出口是不是住宅 Check Residential IP</h2>
 <p class="muted">运营商是云厂商（甲骨文、阿里云这些）= 机房 IP；是宽带公司 = 住宅 IP。</p>
 <button class="small" onclick="checkIP()">查出口 IP</button><pre id="ip"></pre></div>
 
@@ -45,11 +76,13 @@ a{color:#58a6ff}
 <p class="muted">下载命令行版，能测延迟抖动、丢包和端口，免费不用安装。</p>
 <p><a href="https://github.com/linhongda87-dev/node-check/releases/latest">下载 node-check</a></p></div>
 </main><script>
-document.getElementById('date').innerHTML=new Date().toLocaleDateString()+'<br>'+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const $=id=>document.getElementById(id);
+(function(){const d=new Date();const p=n=>String(n).padStart(2,'0');
+$('when').innerHTML=(d.getMonth()+1)+'/'+p(d.getDate())+'/'+d.getFullYear()+'<br>'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' 本地';})();
 async function checkIP(){const o=$('ip');o.textContent='查询中…';
 try{const r=await fetch('https://ipapi.co/json/');const j=await r.json();
-$('exit').textContent=j.ip||'出口 IP 查不到';$('place').textContent=(j.city||'')+' '+(j.country_name||'');
+$('isp').textContent=j.org||'出口运营商 ISP';$('exit').textContent=j.ip||'出口 IP';
+$('place').textContent=((j.city||'')+' '+(j.country_name||'')).trim()||'地区 Location';
 o.textContent=`IP：${j.ip}\n地区：${j.city||''} ${j.region||''} ${j.country_name||''}\n运营商：${j.org||''}`;}
 catch(e){o.textContent='查不到，换个节点再试。'}}
 async function pingTest(){const ts=[];
@@ -61,7 +94,7 @@ async function downTest(){const bytes=25000000;const t0=performance.now();
 const r=await fetch('https://speed.cloudflare.com/__down?bytes='+bytes+'&r='+Math.random(),{cache:'no-store'});
 const reader=r.body.getReader();let got=0;
 while(true){const{done,value}=await reader.read();if(done)break;got+=value.length;
-const s=(performance.now()-t0)/1000;if(s>0.3)$('dl').textContent=(got*8/s/1e6).toFixed(1);
+const s=(performance.now()-t0)/1000;if(s>0.3)$('dl').textContent=(got*8/s/1e6).toFixed(2);
 if(s>12){await reader.cancel();break}}
 const s=(performance.now()-t0)/1000;return got*8/s/1e6}
 async function upTest(){const bytes=10000000;const body=new Blob([new Uint8Array(bytes)]);
@@ -69,11 +102,13 @@ const t0=performance.now();
 await fetch('https://speed.cloudflare.com/__up',{method:'POST',body,cache:'no-store'});
 const s=(performance.now()-t0)/1000;return bytes*8/s/1e6}
 async function run(){const b=$('go');b.disabled=true;b.textContent='测速中…';
-$('dl').textContent='—';$('ul').textContent='—';$('ping').textContent='—';
-try{$('status').textContent='测延迟…';$('ping').textContent=await pingTest();
-$('status').textContent='测下载…';$('dl').textContent=(await downTest()).toFixed(1);
-$('status').textContent='测上传…';$('ul').textContent=(await upTest()).toFixed(1);
-$('status').textContent='测完了。数字越大越快，延迟越小越好。';checkIP();}
+['dl','ul','p0','p1','p2'].forEach(i=>$(i).textContent='—');
+try{$('status').textContent='测延迟 Ping…';$('p0').textContent=await pingTest();
+$('status').textContent='测下载 Download…';$('dl').textContent=(await downTest()).toFixed(2);
+$('p1').textContent=await pingTest();
+$('status').textContent='测上传 Upload…';$('ul').textContent=(await upTest()).toFixed(2);
+$('p2').textContent=await pingTest();
+$('status').textContent='测完了 Done。数字越大越快，延迟越小越好。';checkIP();}
 catch(e){$('status').textContent='测速被拦了，换个节点再试，或下载命令行版测。'}
 b.disabled=false;b.textContent='再测一次'}
 checkIP();
