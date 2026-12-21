@@ -6,7 +6,8 @@ import json
 import sys
 
 from . import __version__
-from .core import check_port, exit_ip, ip_info, is_ip, parse_host, resolve_dns, tcp_ping
+from .core import (check_port, exit_ip, format_batch_table, ip_info, is_ip,
+                   parse_batch_lines, parse_host, resolve_dns, tcp_ping)
 
 
 def _print_ip_info(info: dict) -> None:
@@ -52,6 +53,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=None, help="main port for latency (default 443)")
     p.add_argument("--ports", default="22,80,443", help="comma-separated ports to probe")
     p.add_argument("--count", type=int, default=5)
+
+    p = sub.add_parser("batch", help="ping many nodes and print a comparison table")
+    p.add_argument("targets", nargs="*", help="host or host:port, several at once")
+    p.add_argument("--file", help="read targets from a file, one per line (# = comment)")
+    p.add_argument("--port", type=int, default=443, help="default port (default 443)")
+    p.add_argument("--count", type=int, default=5)
+    p.add_argument("--timeout", type=float, default=3.0)
+    p.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
     try:
@@ -120,7 +129,27 @@ def main(argv: list[str] | None = None) -> int:
                 print("-- IP info --")
                 _print_ip_info(ip_info(target_ip))
             return 0 if stats.received else 1
-    except (ValueError, RuntimeError) as exc:
+        if args.command == "batch":
+            targets = [parse_host(t) for t in args.targets]
+            if args.file:
+                with open(args.file, encoding="utf-8") as fh:
+                    targets += parse_batch_lines(fh.read())
+            if not targets:
+                raise ValueError("no targets: pass hosts or --file nodes.txt")
+            rows = [tcp_ping(host, port or args.port, count=args.count,
+                             timeout=args.timeout) for host, port in targets]
+            rows.sort(key=lambda r: (r.avg_ms is None, r.avg_ms or 0.0))
+            if args.json:
+                print(json.dumps([{
+                    "host": r.host, "port": r.port, "sent": r.sent,
+                    "received": r.received, "loss_pct": r.loss_pct,
+                    "min_ms": r.min_ms, "avg_ms": r.avg_ms,
+                    "max_ms": r.max_ms, "jitter_ms": r.jitter_ms,
+                } for r in rows], indent=2))
+            else:
+                print(format_batch_table(rows))
+            return 0 if any(r.received for r in rows) else 1
+    except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 0
