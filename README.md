@@ -32,6 +32,7 @@ Download it and run it; nothing to install.
 | `dns` | Resolve A / AAAA records | Confirm a DNS change has taken effect |
 | `port` | Check one or more TCP ports | Verify a port is open after a firewall change |
 | `check` | All-in-one: DNS + latency + ports + IP type | First look at a new server or node |
+| `batch` | Ping many nodes, print a comparison table sorted by avg | Pick the fastest of several nodes in one run |
 
 ## Install
 
@@ -186,6 +187,28 @@ Runs DNS (for domains) → latency on the main port → each port → IP type.
 comma-separated list (default `22,80,443`), `--count` latency samples
 (default 5). First thing to run on a new server.
 
+### 6. batch — compare many nodes at once
+
+```bash
+node-check batch 1.1.1.1 8.8.8.8 --count 10
+node-check batch --file nodes.txt --count 10
+```
+
+`nodes.txt` is one `host` or `host:port` per line; blank lines and
+`#` comments are ignored. Results print as a table sorted by average
+latency (unreachable nodes last, shown with `-`). `--port` sets the
+default port (443), `--json` for scripts. Exit code 0 if at least one
+node replied, 1 if none did.
+
+Example (measured 2026-12-21 10:27 Asia/Shanghai, `--count 3`):
+
+```text
+target                        loss%      avg   jitter      min      max  recv/sent
+8.8.8.8:443                     0.0     0.32     0.23     0.16     0.47  3/3
+1.1.1.1:443                     0.0     0.87     0.85     0.28     1.99  3/3
+(latency in ms, sorted by avg; '-' = no reply)
+```
+
 ### Global
 
 ```bash
@@ -207,8 +230,9 @@ error — handy for monitoring scripts.
    is not residential.
 
 **Compare several nodes**
-`node-check ping <node> --port <port> --count 10` for each; lower `avg`
-and `jitter` wins. Test again at peak hours — that is what counts.
+Put them in `nodes.txt` and run `node-check batch --file nodes.txt
+--count 10`; lower `avg` and `jitter` wins. Test again at peak hours
+— that is what counts.
 
 **Server unreachable — locate the problem**
 `node-check check <server>`: no DNS result = resolution problem; 100%
@@ -221,8 +245,8 @@ loss = server or line problem; latency fine but a port `closed/filtered`
 ## Test log
 
 Every real test run is recorded in [TESTING.md](TESTING.md) with date,
-time, command, target, and result. Latest: 2026-12-16 15:55
-(Asia/Shanghai) — 11 unit tests pass; `ping`/`ip`/`port`/`dns` verified
+time, command, target, and result. Latest: 2026-12-21 10:27
+(Asia/Shanghai) — 13 unit tests pass; `batch`/`ping`/`ip` verified
 against public addresses.
 
 ## FAQ
@@ -255,7 +279,7 @@ python3 -m unittest discover -s tests -v
 
 ```text
 src/node_check/
-  cli.py    CLI entry point, five subcommands
+  cli.py    CLI entry point, six subcommands
   core.py   latency stats, IP classification, DNS, ports, exit IP
 tests/
   test_core.py   unit tests (host parsing, stats, IP classification, …)
@@ -265,7 +289,6 @@ CI: GitHub Actions runs the unit tests on Python 3.10 / 3.11 / 3.12.
 
 ## Roadmap (planned, not implemented)
 
-- Batch mode: read a list of nodes from a file, print a comparison table
 - Export Markdown/CSV reports
 - Watch mode: repeat checks on an interval, alert on loss/latency spikes
 
