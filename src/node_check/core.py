@@ -12,7 +12,7 @@ import time
 import urllib.request
 from dataclasses import dataclass, field
 
-USER_AGENT = "node-check/0.1.0 (+https://github.com/)"
+USER_AGENT = "node-check/0.2.0 (+https://github.com/linhongda87-dev/node-check)"
 
 
 # ---------- helpers (pure, unit-tested) ----------
@@ -90,6 +90,41 @@ def classify_ip(info: dict) -> str:
     if info.get("mobile"):
         return "mobile carrier"
     return "residential/ISP (not flagged as hosting/proxy/mobile)"
+
+
+def parse_batch_lines(text: str) -> list[tuple[str, int | None]]:
+    """Parse a batch target list: one host[:port] per line.
+
+    Blank lines and lines starting with '#' are ignored; anything after
+    the first whitespace-separated token on a line is treated as a note.
+    """
+    targets = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        targets.append(parse_host(line.split()[0]))
+    return targets
+
+
+def format_batch_table(rows: list[PingStats]) -> str:
+    """Render batch ping results as an aligned comparison table.
+
+    Rows are shown in the order given; unreachable rows show '-'.
+    """
+    def fmt(value: float | None) -> str:
+        return f"{value:.2f}" if value is not None else "-"
+
+    header = f"{'target':<28} {'loss%':>6} {'avg':>8} {'jitter':>8} {'min':>8} {'max':>8}  recv/sent"
+    lines = [header]
+    for r in rows:
+        lines.append(
+            f"{r.host + ':' + str(r.port):<28} {r.loss_pct:>6.1f} "
+            f"{fmt(r.avg_ms):>8} {fmt(r.jitter_ms):>8} {fmt(r.min_ms):>8} "
+            f"{fmt(r.max_ms):>8}  {r.received}/{r.sent}"
+        )
+    lines.append("(latency in ms, sorted by avg; '-' = no reply)")
+    return "\n".join(lines)
 
 
 def is_ip(value: str) -> bool:
