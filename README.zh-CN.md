@@ -28,6 +28,7 @@
 | `dns` | 解析域名的 A / AAAA 记录 | 域名刚解析完，确认生效没有 |
 | `port` | 检查一个或多个 TCP 端口通不通 | 改完安全组/防火墙，确认端口真的开了 |
 | `check` | 一键全查：DNS + 延迟 + 端口 + IP 类型 | 拿到一台新服务器，先整体摸一遍 |
+| `batch` | 一次测多个节点，出按平均延迟排序的对比表 | 几个节点一次测完挑最快的 |
 
 ## 安装
 
@@ -160,6 +161,27 @@ node-check check example.com --ports 22,80,443 --count 5
 
 拿到一台新服务器/新节点时先跑这个，基本情况一屏看完。
 
+### 6. batch —— 多个节点一次测完对比
+
+```bash
+node-check batch 1.1.1.1 8.8.8.8 --count 10
+node-check batch --file nodes.txt --count 10
+```
+
+`nodes.txt` 一行一个 `地址` 或 `地址:端口`，空行和 `#` 开头的注释行
+自动跳过。结果按平均延迟从低到高排成对比表，测不通的排最后、延迟
+显示 `-`。`--port` 改默认端口（默认 443），`--json` 给脚本用。
+至少一个节点有回复退出码 0，全没回复退出码 1。
+
+实测示例（2026-12-21 10:27 Asia/Shanghai，`--count 3`）：
+
+```text
+target                        loss%      avg   jitter      min      max  recv/sent
+8.8.8.8:443                     0.0     0.32     0.23     0.16     0.47  3/3
+1.1.1.1:443                     0.0     0.87     0.85     0.28     1.99  3/3
+(latency in ms, sorted by avg; '-' = no reply)
+```
+
 ### 全局参数
 
 ```bash
@@ -177,7 +199,7 @@ node-check --help      # 看帮助，每个子命令也能加 --help
 3. 出口变了说明流量走了节点；看 `Type` 是不是 `residential/ISP`、`ASN` 是不是美国宽带运营商（比如 Verizon、AT&T、Comcast 这类），而不是云厂商。如果显示 `hosting/datacenter`，那就不是住宅 IP。
 
 **流程二：几个节点比快慢**
-对每个节点跑 `node-check ping 节点地址 --port 节点端口 --count 10`，比 `avg` 和 `jitter`，两个都小的胜出。不同时间段各测一次，晚高峰的表现最说明问题。
+把节点写进 `nodes.txt`，跑 `node-check batch --file nodes.txt --count 10` 一次测完，比 `avg` 和 `jitter`，两个都小的胜出。不同时间段各测一次，晚高峰的表现最说明问题。
 
 **流程三：服务器连不上了，先定位问题**
 跑 `node-check check 服务器地址`：DNS 没结果是解析问题；延迟 100% 丢包是服务器或线路问题；延迟通但某个端口 `closed/filtered` 是服务没起或安全组没放行。
@@ -187,7 +209,7 @@ node-check --help      # 看帮助，每个子命令也能加 --help
 
 ## 测试记录
 
-每次实测都记录在 [TESTING.md](TESTING.md)，包含测试时间、命令、目标和结果，方便回溯和对比。最新一条：2026-12-16 15:55（Asia/Shanghai），11 个单元测试全过，`ping/ip/port/dns` 对公开地址实测均正常。
+每次实测都记录在 [TESTING.md](TESTING.md)，包含测试时间、命令、目标和结果，方便回溯和对比。最新一条：2026-12-21 10:27（Asia/Shanghai），13 个单元测试全过，`batch/ping/ip` 对公开地址实测均正常。
 
 ## 常见问题
 
@@ -216,7 +238,7 @@ python3 -m unittest discover -s tests -v
 
 ```text
 src/node_check/
-  cli.py    命令行入口，五个子命令
+  cli.py    命令行入口，六个子命令
   core.py   核心逻辑：延迟统计、IP 分类、DNS、端口、出口 IP
 tests/
   test_core.py   单元测试（主机解析、延迟统计、IP 分类等）
@@ -226,7 +248,6 @@ CI：GitHub Actions 在 Python 3.10 / 3.11 / 3.12 上跑单元测试。
 
 ## 路线图（计划中，未实现）
 
-- 批量模式：从文件读一串节点地址，一次测完出对比表
 - 导出 Markdown/CSV 报告，方便存档和分享
 - 定时监控模式：间隔复测，丢包或延迟超阈值时提醒
 
