@@ -54,3 +54,23 @@ result, conclusion. Append new entries; never rewrite old ones.
   - `node-check port 1.1.1.1 53 443` → 均 open
   - `node-check dns example.com` → A: 198.18.41.205，AAAA: (none)。注：198.18.x.x 是本机代理环境的 fake-IP，不是 example.com 的公网地址；工具如实返回系统解析器结果，行为正确。
 - 结论 / Conclusion: 全部通过。README 中的示例输出取自本次实测。
+
+## 2026-12-16 16:03–16:09 Asia/Shanghai — 发布到 GitHub 与 CI 首跑
+
+- 版本 / Version: node-check 0.1.0
+- 仓库 / Repository: https://github.com/linhongda87-dev/node-check （公开，main 分支）
+- 过程 / Process: Muse GitHub 应用 16:03 安装完成（All repositories）；整包推送因 git trees 接口 403 不可用，改为逐文件推送 12 个文件；CI 文件因应用无 workflows 权限，改在网页手动创建。
+- 结果 / Result: 13 个文件全部在仓库中，README 完整显示；CI #1、#2 均 Success（Python 3.10/3.11/3.12 三个版本测试全过，约 13–15 秒）。
+- 结论 / Conclusion: v0.1.0 已公开发布，CI 绿。
+
+## 2026-12-21 10:25–10:27 Asia/Shanghai — v0.2.0 周维护：新增 batch 批量对比
+
+- 版本 / Version: node-check 0.2.0（`node-check --version` 输出确认）
+- 环境 / Environment: 开发机（云端 Linux，Python 3.12）
+- 命令与结果 / Commands & results:
+  - `PYTHONPATH=src python3 -m unittest discover -s tests -v` → Ran 13 tests, OK（新增 batch 解析/表格 2 个）
+  - `node-check ping 1.1.1.1 --count 5` → 5/5 成功，loss 0.0%，min 0.37ms，avg 1.05ms，max 3.68ms，jitter 0.87ms
+  - `node-check ip 1.1.1.1` → hosting/datacenter，AS13335 Cloudflare，Flags: hosting
+  - `node-check batch --file nodes.txt --count 3`（文件含 1.1.1.1、8.8.8.8）→ 两行对比表按 avg 排序：8.8.8.8:443 avg 0.32ms、1.1.1.1:443 avg 0.87ms，均 loss 0.0%、3/3
+  - `node-check batch 1.1.1.1 --count 2 --json` → JSON 数组正常，avg 1.14ms
+- 结论 / Conclusion: batch 批量对比可用，旧命令无回归。
